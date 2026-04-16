@@ -1,0 +1,29 @@
+name: Build Mamu APK
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-20.04
+    steps:
+    - uses: actions/checkout@v3
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+    - name: Install dependencies
+      run: |
+        sudo apt update
+        sudo apt install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
+        pip install buildozer cython==0.29.33
+    - name: Build with Buildozer
+      run: |
+        buildozer init
+        sed -i 's/title = My Application/title = Mamu App/' buildozer.spec
+        sed -i 's/package.name = myapp/package.name = mamuapp/' buildozer.spec
+        sed -i 's/requirements = python3,kivy/requirements = python3,kivy==2.2.1,sqlite3/' buildozer.spec
+        yes | buildozer -v android debug
+    - name: Upload APK
+      uses: actions/upload-artifact@v3
+      with:
+        name: Mamu_Installment_APK
+        path: bin/*.apk
